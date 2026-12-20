@@ -72,7 +72,49 @@ export const modelPricing: ModelPricing[] = [
     cachedInputPrice: 0.044,
     qualityTier: "frontier",
     source: "https://api-docs.deepseek.com/quick_start/pricing/"
-  }
+  },
+  {
+  id: "gpt-4.1",
+  provider: "OpenAI",
+  name: "GPT-4.1",
+  inputPrice: 2,
+  outputPrice: 8,
+  cachedInputPrice: 0.5,
+  qualityTier: "frontier",
+  source: "https://developers.openai.com/api/docs/pricing"
+},
+{
+  id: "gpt-4.1-mini",
+  provider: "OpenAI",
+  name: "GPT-4.1 Mini",
+  inputPrice: 0.4,
+  outputPrice: 1.6,
+  cachedInputPrice: 0.1,
+  qualityTier: "mid",
+  source: "https://developers.openai.com/api/docs/pricing"
+},
+{
+  id: "claude-opus-4-5-20251101",
+  provider: "Anthropic",
+  name: "Claude Opus 4.5",
+  inputPrice: 5,
+  outputPrice: 25,
+  cachedInputPrice: 0.5,
+  batchDiscount: 0.5,
+  qualityTier: "frontier",
+  source: "https://platform.claude.com/docs/en/about-claude/pricing"
+},
+{
+  id: "claude-haiku-4-5-20251001",
+  provider: "Anthropic",
+  name: "Claude Haiku 4.5",
+  inputPrice: 1,
+  outputPrice: 5,
+  cachedInputPrice: 0.1,
+  batchDiscount: 0.5,
+  qualityTier: "small",
+  source: "https://platform.claude.com/docs/en/about-claude/pricing"
+}
 ];
 
 export function findModel(modelId: string) {

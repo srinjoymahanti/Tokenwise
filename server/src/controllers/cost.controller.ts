@@ -13,6 +13,11 @@ import {
   analyzeWorkload
 } from "../engine/costEngine.js";
 
+import {
+  recommendModels,
+  calculateRoutingSavings
+} from "../engine/recommendations.js";
+
 const analyzeRequestSchema = z.object({
   workloads: z.array(workloadSchema).min(1).max(10)
 });
@@ -34,9 +39,28 @@ export function analyzeCosts(
 
   try {
 
-    const results = parsed.data.workloads.map(
-      (workload) => analyzeWorkload(workload)
-    );
+    const results = parsed.data.workloads.map((workload) => {
+
+  const analysis = analyzeWorkload(workload);
+
+  const recommendations = recommendModels(workload);
+
+  const bestAlternative = recommendations[0];
+
+  const routing = bestAlternative
+    ? calculateRoutingSavings(
+        workload,
+        bestAlternative.modelId,
+        70
+      )
+    : null;
+
+  return {
+    ...analysis,
+    recommendations,
+    routing
+  };
+});
 
     const totalCurrentCost = results.reduce(
       (sum, item) => sum + item.currentMonthlyCost,

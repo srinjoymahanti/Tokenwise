@@ -5,3 +5,4 @@ dist/
 !.env.example
 client/dist/
 .DS_Store
+notes.md

@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { env } from "./config/env.js";
 import intakeRoutes from "./routes/intake.routes.js";
+import costRoutes from "./routes/cost.routes.js";
 
 const app = express();
 
@@ -23,6 +24,8 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/intake", intakeRoutes);
+
+app.use("/api/cost", costRoutes);
 
 app.listen(env.PORT, () => {
   console.log(`TokenWise server running on port ${env.PORT}`);

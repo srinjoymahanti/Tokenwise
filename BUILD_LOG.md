@@ -83,3 +83,26 @@
 
 **Tomorrow:**
 - Add real report storage, lead capture, email delivery, and shareable report links.
+
+## Day 5 — 2026-12-21
+
+**Hours worked:** 5
+
+**Shipped today:**
+- Implement and test database persistence for reports and leads.
+- Add email capture *after* cost results, and send report links via a transactional email service.
+- Implement public report URLs that exclude personal information and provide dynamic Open Graph previews.
+- Add IP rate limits, input-size checks, and a hard daily LLM spending safeguard.
+- Deploy the client/backend and add CI for lint, typecheck, and tests.
+
+**Learned:**
+- Learned how to integrate a React frontend with an Express backend using the Fetch API and asynchronous requests.
+- Understood how TypeScript interfaces maintain type safety when handling API responses.
+- Learned how to manage application state using React's useState and conditionally render components based on API results.
+
+
+**Stuck on:**
+- `None`.
+
+**Tomorrow:**
+- Verify the deployed app, complete missing documentation, and gather genuine user feedback.

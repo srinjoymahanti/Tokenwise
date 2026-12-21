@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import {
   Plus,
-  ArrowRight,
   Database,
   Sparkles,
   LoaderCircle,
@@ -13,9 +12,23 @@ import {
   type Workload,
 } from "../types/workload";
 
+import type { FormEvent } from "react";
+import type {
+  AnalysisData,
+  AnalysisResponse
+} from "../types/analysis";
+
 const STORAGE_KEY = "tokenwise-workloads";
 
-export default function WorkloadForm() {
+interface WorkloadFormProps {
+  onAnalysisComplete: (data: AnalysisData) => void;
+}
+
+export default function WorkloadForm({
+  onAnalysisComplete
+}: WorkloadFormProps) {
+  const [analysisLoading, setAnalysisLoading] = useState(false);
+const [analysisError, setAnalysisError] = useState("");
   const [description, setDescription] = useState("");
 const [aiLoading, setAiLoading] = useState(false);
 const [aiError, setAiError] = useState("");
@@ -56,31 +69,104 @@ const [inferredFields, setInferredFields] = useState<string[]>([]);
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 
-    const invalid = workloads.some(
-      (item) =>
-        !item.name.trim() ||
-        !item.model.trim() ||
-        !Number.isFinite(item.requestsPerMonth) ||
-        item.requestsPerMonth <= 0 ||
-        item.inputTokens < 0 ||
-        item.outputTokens < 0 ||
-        item.repeatedPrefixPercent < 0 ||
-        item.repeatedPrefixPercent > 100 ||
-        item.batchEligiblePercent < 0 ||
-        item.batchEligiblePercent > 100
+  e.preventDefault();
+
+  setAnalysisError("");
+
+  if (workloads.length === 0) {
+    setAnalysisError("Add at least one workload.");
+    return;
+  }
+
+  const invalid = workloads.some((item) => {
+
+    const numericValues = [
+      item.requestsPerMonth,
+      item.inputTokens,
+      item.outputTokens,
+      item.repeatedPrefixPercent,
+      item.batchEligiblePercent
+    ];
+
+    return (
+      !item.name.trim() ||
+      !item.model.trim() ||
+
+      numericValues.some(
+        value => !Number.isFinite(value)
+      ) ||
+
+      item.requestsPerMonth <= 0 ||
+
+      item.inputTokens < 0 ||
+      item.outputTokens < 0 ||
+
+      item.repeatedPrefixPercent < 0 ||
+      item.repeatedPrefixPercent > 100 ||
+
+      item.batchEligiblePercent < 0 ||
+      item.batchEligiblePercent > 100
+    );
+  });
+
+  if (invalid) {
+    setAnalysisError(
+      "Please complete all workload fields with valid values."
+    );
+    return;
+  }
+
+  setAnalysisLoading(true);
+
+  try {
+
+    const apiUrl =
+      import.meta.env.VITE_API_URL ||
+      "http://localhost:5000";
+
+    const response = await fetch(
+      `${apiUrl}/api/cost/analyze`,
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          workloads
+        })
+      }
     );
 
-    if (invalid) {
-      alert("Please complete all fields with valid values.");
-      return;
+    const result: AnalysisResponse =
+      await response.json();
+
+    if (!response.ok || !result.success || !result.data) {
+      throw new Error(
+        result.message ||
+        "Unable to analyze workloads."
+      );
     }
 
-    console.log("Submitted workloads:", workloads);
-    alert("Workloads validated! Cost engine integration comes next.");
-  };
+    onAnalysisComplete(result.data);
+
+  } catch (error) {
+
+    setAnalysisError(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong while analyzing costs."
+    );
+
+  } finally {
+
+    setAnalysisLoading(false);
+
+  }
+};
 
   const handleAIIntake = async () => {
   if (description.trim().length < 20) {
@@ -245,12 +331,22 @@ const [inferredFields, setInferredFields] = useState<string[]>([]);
             Your inputs are saved automatically
           </div>
 
-          <button className="primary-button" type="submit">
-            Analyze workloads
-            <ArrowRight size={18} />
-          </button>
+          <button
+  className="primary-button"
+  type="submit"
+  disabled={analysisLoading}
+>
+  {analysisLoading
+    ? "Analyzing workloads..."
+    : "Analyze workloads"}
+</button>
         </div>
       </form>
+      {analysisError && (
+  <p className="ai-error" role="alert">
+    {analysisError}
+  </p>
+)}
     </section>
   );
 }

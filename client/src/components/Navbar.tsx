@@ -2,7 +2,13 @@
 import { Zap } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
-export default function Navbar() {
+interface NavbarProps {
+  showLinks?: boolean;
+}
+
+export default function Navbar({
+  showLinks = true
+}: NavbarProps) {
   return (
     <nav className="navbar">
       <a href="#" className="brand">
@@ -12,11 +18,13 @@ export default function Navbar() {
         <span>tokenwise</span>
       </a>
 
-      <div className="nav-links">
-        <a href="#how-it-works">How it works</a>
-        <a href="#analyzer">Cost analyzer</a>
-        <a href="#about">About</a>
-      </div>
+      {showLinks && (
+  <div className="nav-links">
+    <a href="#how-it-works">How it works</a>
+    <a href="#analyzer">Cost analyzer</a>
+    <a href="#about">About</a>
+  </div>
+)}
 
       <a
         href="https://github.com"

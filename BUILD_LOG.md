@@ -65,3 +65,21 @@
 **Tomorrow:**
 - Expand the pricing catalog and add evidence-based model downgrade and routing recommendations.
 
+## Day 4 — 2026-12-20
+
+**Hours worked:** 6
+
+**Shipped today:**
+- Add verified pricing entries for all assignment-required providers and document official sources.
+- Implement per-task quality tiers with defensible references in `MODEL_TIERS.md`.
+- Implement model-switching and routing logic, with tests that prevent double-counting.
+-  Connect analysis results to a responsive dashboard with per-workload breakdowns and savings charts.
+
+**Learned:**
+- Describe an actual trade-off in model selection, ranking, or recommendation transparency.
+
+**Stuck on:**
+- `None`.
+
+**Tomorrow:**
+- Add real report storage, lead capture, email delivery, and shareable report links.

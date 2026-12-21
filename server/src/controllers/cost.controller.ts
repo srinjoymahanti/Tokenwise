@@ -10,16 +10,15 @@ import {
 } from "../schemas/workload.schema.js";
 
 import {
-  analyzeWorkload
-} from "../engine/costEngine.js";
+  analyzeUnifiedWorkload
+} from "../engine/unifiedEngine.js";
 
-import {
-  recommendModels,
-  calculateRoutingSavings
-} from "../engine/recommendations.js";
+const requestSchema = z.object({
+  workloads: z.array(workloadSchema).min(1).max(10),
 
-const analyzeRequestSchema = z.object({
-  workloads: z.array(workloadSchema).min(1).max(10)
+  // Explicit development-only option.
+  // Never enable this on public production reports.
+  provisionalRecommendations: z.boolean().optional()
 });
 
 export function analyzeCosts(
@@ -27,7 +26,7 @@ export function analyzeCosts(
   res: Response
 ) {
 
-  const parsed = analyzeRequestSchema.safeParse(req.body);
+  const parsed = requestSchema.safeParse(req.body);
 
   if (!parsed.success) {
     return res.status(400).json({
@@ -39,38 +38,63 @@ export function analyzeCosts(
 
   try {
 
-    const results = parsed.data.workloads.map((workload) => {
+    // Never trust a public request parameter to
+    // enable unverified quality recommendations.
+    const allowProvisional =
+      process.env.NODE_ENV !== "production" &&
+      parsed.data.provisionalRecommendations === true;
 
-  const analysis = analyzeWorkload(workload);
-
-  const recommendations = recommendModels(workload);
-
-  const bestAlternative = recommendations[0];
-
-  const routing = bestAlternative
-    ? calculateRoutingSavings(
+    const results = parsed.data.workloads.map(
+      workload => analyzeUnifiedWorkload(
         workload,
-        bestAlternative.modelId,
-        70
+        {
+          allowProvisionalRecommendations:
+            allowProvisional
+        }
       )
-    : null;
+    );
 
-  return {
-    ...analysis,
-    recommendations,
-    routing
-  };
-});
-
-    const totalCurrentCost = results.reduce(
-      (sum, item) => sum + item.currentMonthlyCost,
+    const currentMonthlyCost = results.reduce(
+      (total, item) =>
+        total + item.currentMonthlyCost,
       0
     );
 
-    const totalOptimizedCost = results.reduce(
-      (sum, item) => sum + item.optimizedMonthlyCost,
+    const optimizedMonthlyCost = results.reduce(
+      (total, item) =>
+        total + item.optimizedMonthlyCost,
       0
     );
+
+    const monthlySavings =
+      currentMonthlyCost - optimizedMonthlyCost;
+
+    const savingsBreakdown =
+      results.reduce(
+        (total, item) => ({
+          modelStrategy:
+            total.modelStrategy +
+            item.savings.modelStrategy,
+
+          caching:
+            total.caching +
+            item.savings.caching,
+
+          batch:
+            total.batch +
+            item.savings.batch,
+
+          committedCapacity:
+            total.committedCapacity +
+            item.savings.committedCapacity
+        }),
+        {
+          modelStrategy: 0,
+          caching: 0,
+          batch: 0,
+          committedCapacity: 0
+        }
+      );
 
     return res.status(200).json({
       success: true,
@@ -79,15 +103,24 @@ export function analyzeCosts(
         results,
 
         summary: {
-          currentMonthlyCost: totalCurrentCost,
-          optimizedMonthlyCost: totalOptimizedCost,
+          currentMonthlyCost,
+          optimizedMonthlyCost,
 
-          monthlySavings:
-            totalCurrentCost - totalOptimizedCost,
+          monthlySavings,
+          annualSavings: monthlySavings * 12,
 
-          annualSavings:
-            (totalCurrentCost - totalOptimizedCost) * 12
-        }
+          savingsPercentage:
+            currentMonthlyCost > 0
+              ? (monthlySavings / currentMonthlyCost) * 100
+              : 0,
+
+          savingsBreakdown
+        },
+
+        disclaimer:
+          "Estimates depend on token usage, cache behavior, " +
+          "model suitability, and provider pricing. " +
+          "Provisional alternatives require validation."
       }
     });
 
@@ -95,6 +128,7 @@ export function analyzeCosts(
 
     return res.status(422).json({
       success: false,
+
       message:
         error instanceof Error
           ? error.message

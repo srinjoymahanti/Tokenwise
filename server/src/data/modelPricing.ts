@@ -5,11 +5,15 @@ export interface ModelPricing {
   provider: string;
   name: string;
 
+  // USD per million tokens
   inputPrice: number;
   outputPrice: number;
 
   cachedInputPrice?: number;
   batchDiscount?: number;
+
+  // Some providers charge more to create a cache entry.
+  cacheWritePrice?: number;
 
   qualityTier: QualityTier;
   source: string;
@@ -114,6 +118,59 @@ export const modelPricing: ModelPricing[] = [
   batchDiscount: 0.5,
   qualityTier: "small",
   source: "https://platform.claude.com/docs/en/about-claude/pricing"
+},
+{
+  id: "gpt-4o-mini",
+  provider: "OpenAI",
+  name: "GPT-4o Mini",
+  inputPrice: 0.15,
+  outputPrice: 0.60,
+  cachedInputPrice: 0.075,
+  qualityTier: "small",
+  source: "https://developers.openai.com/api/docs/pricing"
+},
+{
+  id: "claude-sonnet-4-6",
+  provider: "Anthropic",
+  name: "Claude Sonnet 4.6",
+  inputPrice: 3,
+  outputPrice: 15,
+  cachedInputPrice: 0.30,
+  cacheWritePrice: 3.75,
+  batchDiscount: 0.50,
+  qualityTier: "mid",
+  source: "https://platform.claude.com/docs/en/about-claude/pricing"
+},
+{
+  id: "claude-haiku-4-5-20251001",
+  provider: "Anthropic",
+  name: "Claude Haiku 4.5",
+  inputPrice: 1,
+  outputPrice: 5,
+  cachedInputPrice: 0.10,
+  cacheWritePrice: 1.25,
+  batchDiscount: 0.50,
+  qualityTier: "small",
+  source: "https://platform.claude.com/docs/en/about-claude/pricing"
+},
+{
+  id: "gemini-2.5-flash-lite",
+  provider: "Google",
+  name: "Gemini 2.5 Flash Lite",
+  inputPrice: 0.10,
+  outputPrice: 0.40,
+  batchDiscount: 0.50,
+  qualityTier: "small",
+  source: "https://ai.google.dev/gemini-api/docs/pricing"
+},
+{
+  id: "ministral-3-3b",
+  provider: "Mistral",
+  name: "Ministral 3 3B",
+  inputPrice: 0.10,
+  outputPrice: 0.10,
+  qualityTier: "small",
+  source: "https://docs.mistral.ai/inference/pricing"
 }
 ];
 
